@@ -30,6 +30,10 @@ const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('trecho não encontrad
 <meta name="twitter:card" content="summary_large_image">`);
   // o painel de cadastro só existe na página do Claude
   h=once(h,`ABOUT=document.querySelector('meta[name="claude:search"]').content`,'ABOUT=""');
+  h=once(h,'ou da Anvisa.</p></div>',`ou da Anvisa.</p></div>
+  <div style="grid-column:1/-1"><h2>Privacidade</h2><p>O site conta, sem cookies e sem identificar você, as visitas, os manuais abertos e as pesquisas que não acharam nada. Isso mostra quais manuais ainda faltam. A contagem é feita pelo serviço GoatCounter.</p></div>`);
+  const fim=h.lastIndexOf('</body>');
+  h=h.slice(0,fim)+'<script src="contador.js"></script>\n<script data-goatcounter="https://manuaismedicos.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n'+h.slice(fim);
   fs.writeFileSync('index.html',h);
   fs.writeFileSync('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${base}sitemap.xml\n`);
   fs.writeFileSync('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}</loc><lastmod>${new Date().toISOString().slice(0,10)}</lastmod></url></urlset>\n`);
