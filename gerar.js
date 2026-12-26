@@ -18,6 +18,7 @@ const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('trecho não encontrad
   h=once(h,'<p id="count" aria-live="polite"></p>',`<p id="count" aria-live="polite">${pre.count}</p>`);
   h=once(h,'<ul id="src"></ul>',`<ul id="src">${pre.src}</ul>`);
   h=h.replace(/<title>[^<]*<\/title>/,`<title>${T}</title>`).replace(/<meta name="claude:search"[^>]*>/,()=>`<meta name="description" content="${D}">
+<meta name="google-site-verification" content="4e12gu0CpLEEmSAHbw5SL2ZNh4ho0ic4t24360rQwKY">
 <link rel="canonical" href="${base}">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <meta name="theme-color" content="#17383b">
