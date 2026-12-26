@@ -1,0 +1,37 @@
+// Gera a versão pública a partir da página do Claude.
+// Uso: node gerar.js <pagina-do-claude.html> <endereço do site, com / no fim>
+const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
+const [,,src,base]=process.argv;
+const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('trecho não encontrado: '+a.slice(0,60));return s.replace(a,()=>b)};
+(async()=>{
+  let h=fs.readFileSync(src,'utf8');
+  const n=JSON.parse(h.match(/id="state">([\s\S]*?)<\/script>/)[1]).manuais.length;
+  const T='Manuais de equipamentos médicos hospitalares em PDF',D=`Site gratuito com links para ${n} manuais e guias de equipamentos médicos: ventiladores, monitores, bombas de infusão, anestesia, autoclaves, neonatal e oftalmologia. Pesquise por modelo ou fabricante.`;
+  const b=await chromium.launch(),p=await b.newPage({viewport:{width:1200,height:630}});
+  await p.goto('file://'+path.resolve(src));await p.waitForTimeout(600);
+  await p.screenshot({path:'imagem.png'});
+  const pre={};for(const i of['list','nav','count','src'])pre[i]=await p.$eval('#'+i,e=>e.innerHTML);
+  await b.close();
+  // lista já escrita no HTML, para buscadores e para abrir sem esperar o script
+  h=once(h,'<div id="list"></div>',`<div id="list">${pre.list}</div>`);
+  h=once(h,'<nav id="nav" aria-label="Categorias"></nav>',`<nav id="nav" aria-label="Categorias">${pre.nav}</nav>`);
+  h=once(h,'<p id="count" aria-live="polite"></p>',`<p id="count" aria-live="polite">${pre.count}</p>`);
+  h=once(h,'<ul id="src"></ul>',`<ul id="src">${pre.src}</ul>`);
+  h=h.replace(/<title>[^<]*<\/title>/,`<title>${T}</title>`).replace(/<meta name="claude:search"[^>]*>/,()=>`<meta name="description" content="${D}">
+<link rel="canonical" href="${base}">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<meta name="theme-color" content="#17383b">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="${T}">
+<meta property="og:description" content="${D}">
+<meta property="og:url" content="${base}">
+<meta property="og:image" content="${base}imagem.png">
+<meta name="twitter:card" content="summary_large_image">`);
+  // o painel de cadastro só existe na página do Claude
+  h=once(h,`ABOUT=document.querySelector('meta[name="claude:search"]').content`,'ABOUT=""');
+  fs.writeFileSync('index.html',h);
+  fs.writeFileSync('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${base}sitemap.xml\n`);
+  fs.writeFileSync('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}</loc><lastmod>${new Date().toISOString().slice(0,10)}</lastmod></url></urlset>\n`);
+  console.log(n,'manuais');
+})();

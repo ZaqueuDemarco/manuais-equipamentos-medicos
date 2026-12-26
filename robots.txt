@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://zaqueudemarco.github.io/manuais-equipamentos-medicos/sitemap.xml
